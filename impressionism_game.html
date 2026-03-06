@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Impressionism Art Game</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f4f4f4;
+text-align:center;
+}
+
+#game{
+background:white;
+padding:20px;
+width:700px;
+margin:auto;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+font-size:16px;
+}
+
+#leaderboard{
+margin-top:30px;
+background:#eef;
+padding:10px;
+border-radius:10px;
+}
+
+img{
+width:250px;
+border-radius:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+<h1>🎨 Impressionism Challenge</h1>
+
+<div id="login">
+
+<h2>Enter Your Name</h2>
+<input id="studentName" placeholder="Student Name">
+<br><br>
+
+<button onclick="startGame()">Start Game</button>
+
+</div>
+
+<div id="quiz" style="display:none">
+
+<h2 id="question"></h2>
+
+<div id="image"></div>
+
+<div id="answers"></div>
+
+</div>
+
+<div id="results" style="display:none">
+<h2 id="score"></h2>
+<button onclick="retake()">Retake Game</button>
+</div>
+
+<div id="leaderboard">
+
+<h3>Class Leaderboard</h3>
+<ul id="scores"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+let student=""
+let score=0
+let questionIndex=0
+
+const questions=[
+
+{
+q:"Why did Impressionist artists paint outdoors?",
+image:"",
+answers:[
+"To capture natural light",
+"To copy photographs",
+"To paint faster",
+"To avoid studios"
+],
+correct:0
+},
+
+{
+q:"Which painting style shows visible brushstrokes?",
+image:"https://upload.wikimedia.org/wikipedia/commons/0/0d/Claude_Monet_-_Impression%2C_Sunrise.jpg",
+answers:[
+"Realism",
+"Impressionism",
+"Surrealism",
+"Cubism"
+],
+correct:1
+},
+
+{
+q:"Which Photoshop tool helps create textured brush strokes?",
+image:"",
+answers:[
+"Blur tool",
+"Brush tool",
+"Eraser tool",
+"Gradient tool"
+],
+correct:1
+}
+
+]
+
+function startGame(){
+
+student=document.getElementById("studentName").value
+
+document.getElementById("login").style.display="none"
+document.getElementById("quiz").style.display="block"
+
+showQuestion()
+
+}
+
+function showQuestion(){
+
+let q=questions[questionIndex]
+
+document.getElementById("question").innerText=q.q
+
+if(q.image!=""){
+document.getElementById("image").innerHTML="<img src='"+q.image+"'>"
+}else{
+document.getElementById("image").innerHTML=""
+}
+
+let buttons=""
+
+q.answers.forEach((a,i)=>{
+
+buttons+=`<button onclick="answer(${i})">${a}</button><br>`
+
+})
+
+document.getElementById("answers").innerHTML=buttons
+
+}
+
+function answer(i){
+
+if(i===questions[questionIndex].correct){
+score++
+}
+
+questionIndex++
+
+if(questionIndex<questions.length){
+showQuestion()
+}else{
+finishGame()
+}
+
+}
+
+function finishGame(){
+
+let percent=Math.round((score/questions.length)*100)
+
+document.getElementById("quiz").style.display="none"
+document.getElementById("results").style.display="block"
+
+document.getElementById("score").innerText=
+student+" scored "+percent+"%"
+
+saveScore(student,percent)
+
+if(percent<70){
+alert("Score below 70%. You may retake.")
+}
+
+}
+
+function retake(){
+
+score=0
+questionIndex=0
+
+document.getElementById("results").style.display="none"
+document.getElementById("quiz").style.display="block"
+
+showQuestion()
+
+}
+
+function saveScore(name,score){
+
+let data=JSON.parse(localStorage.getItem("scores")||"[]")
+
+data.push({name,score})
+
+localStorage.setItem("scores",JSON.stringify(data))
+
+updateLeaderboard()
+
+}
+
+function updateLeaderboard(){
+
+let list=document.getElementById("scores")
+
+let data=JSON.parse(localStorage.getItem("scores")||"[]")
+
+list.innerHTML=""
+
+data.forEach(s=>{
+
+list.innerHTML+=`<li>${s.name} — ${s.score}%</li>`
+
+})
+
+}
+
+updateLeaderboard()
+
+</script>
+
+</body>
+</html>
